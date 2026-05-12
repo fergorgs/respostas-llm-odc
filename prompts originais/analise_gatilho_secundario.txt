@@ -1,0 +1,15 @@
+You are a software engineering researcher. You are provided with an URL for a service outage incident post-mortem. Based on the report’s contents, an Orthogonal Defect Classification has been conducted, which defined the defect trigger as “Normal Mode”. Considering that, as per ODC definitions, Normal Mode triggers typically imply in the existence of a secondary trigger belonging to one of the other two ODC trigger categories (Review and Inspection Triggers and Function Test Triggers), determine the secondary trigger for this incident. Answer format:
+
+INCIDENT SUMMARY: one or two short sentences describing the incident
+ROOT CAUSE SUMMARY: one short paragraph describing the root cause
+SECONDARY TRIGGER: The ODC defect trigger associated with the incident. Explain your reasoning.
+
+Review and Inspection Triggers are: Backward compatibility; Lateral compatibility; Design conformance; Concurrency; Operational semantics; Document consistency / completeness; Rare situation
+
+Function Test Triggers are: Test coverage; Test sequencing; Test interaction; Test variation; Combination path coverage
+
+If the post mortem does not have enough information to determine the secondary trigger, clearly state so.
+
+State any ambiguities and assumptions.
+
+Post Mortem URL: <incident_url>

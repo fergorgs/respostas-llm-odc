@@ -1,0 +1,13 @@
+INCIDENT SUMMARY: An update to the Allocator service in Azure East US 2 introduced a throttling mechanism that malfunctioned under high load, causing aggressive retries and a cascading
+backlog that degraded VM management operations across two Availability Zones.
+
+ROOT CAUSE SUMMARY: A recently deployed throttling pattern in the Allocator service was triggered by a performance issue on a subset of machines. Due to high throughput demand, this
+logic generated aggressive retries instead of failing fast or throttling effectively. The situation was compounded when failing traffic from one zone was redirected to another, creating
+an insurmountable backlog of complex retry operations that overwhelmed the control plane.
+
+DEFECT TYPE: Algorithm. The root cause was the specific logic and design of the "new throttling pattern." This algorithm was intended to handle heavy traffic but effectively reacted to a
+performance issue by amplifying the load through aggressive retries, indicating a flaw in the correctness and efficiency of the throttling strategy itself.
+
+DEFECT TRIGGER: Workload volume / stress. The incident was precipitated by "high throughput demand" in the East US 2 region, which activated the faulty throttling logic. Furthermore, the
+post-mortem explicitly identifies "gaps in our load testing infrastructure" and the inability of the system to handle the "scale and complexity of the accumulated work" as key factors,
+confirming that stress/volume was the catalyst

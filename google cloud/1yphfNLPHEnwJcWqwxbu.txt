@@ -1,0 +1,19 @@
+INCIDENT SUMMARY: Google App Engine, Cloud Firestore, and Cloud Functions (1st gen) experienced elevated error rates, latency, and outages in multiple regions due to a routing
+configuration issue. The incident resulted in 5xx errors and service unavailability for affected customers.
+
+ROOT CAUSE SUMMARY: A newly implemented automation script generated a flawed traffic routing policy. This policy incorrectly instructed the global traffic routing control plane
+to mark all clusters as unavailable for serving traffic, causing requests to be aborted or time out.
+
+DEFECT TYPE: Algorithm
+The defect was in the logic of the automation code. The code successfully ran but produced an incorrect output (a policy that marked everything unavailable), indicating a flaw
+in the calculation or decision-making logic (algorithm) used to generate the routing policy.
+
+DEFECT TRIGGER: Normal Mode
+The defect was triggered during the standard execution of the automation software in the production environment. The system was operating under normal conditions, attempting to
+perform its intended function of updating routing policies, when the defective logic was exercised.
+
+Ambiguities and Assumptions:
+ * Assumption: The "newly implemented automation code" contained a logic error rather than a simple assignment error (e.g., a typo in a constant). "Created a bad ... policy"
+   implies a derivative process, which aligns best with 'Algorithm'.
+ * Ambiguity: The post-mortem does not specify if the automation was triggered by a specific workload or configuration event, or if it was a scheduled run. "Normal Mode" is
+   assumed as the default operational state.

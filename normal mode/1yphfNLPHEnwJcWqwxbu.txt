@@ -1,0 +1,12 @@
+INCIDENT SUMMARY: Google App Engine, Cloud Firestore, and Google Cloud Functions gen 1 experienced increased latency and error rates for nearly three hours, with some regions suffering a complete service outage.
+
+ROOT CAUSE SUMMARY: A newly implemented automation code generated a bad traffic routing policy that incorrectly directed the control plane to mark all clusters as unavailable to serve traffic for App Engine and its dependent services.
+
+SECONDARY TRIGGER: Test coverage.
+Reasoning: According to ODC, a "Normal Mode" trigger implies the defect should have been caught in an earlier phase, such as during Function Test or Review and Inspection. The defect involved newly implemented automation code executing a basic but catastrophic failure (marking all clusters as unavailable). A standard functional test evaluating a single condition (e.g., verifying the generated routing policy's cluster availability status before applying it) would have easily exposed this flaw. Furthermore, the post-mortem explicitly states that the remediation plan involves implementing a "well tested traffic routing maintenance process," directly pointing to inadequate test coverage prior to rolling out the automation.
+
+Ambiguities and Assumptions:
+
+Assumption: It is assumed that the automation code was deployed without basic functional tests that evaluate the validity of the generated routing policy, given that the failure effectively took down all targeted clusters.
+
+Ambiguity: The post-mortem lacks granular details regarding the testing phases (or lack thereof) prior to deployment. If the automation was thoroughly tested but only failed because the production environment’s state was significantly different from the test environment, the secondary trigger could arguably be Lateral compatibility (Review and Inspection) or Rare situation. However, the remediation phrasing strongly leans toward a general lack of testing (Test coverage).

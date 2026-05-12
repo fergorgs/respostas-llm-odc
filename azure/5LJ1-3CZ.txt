@@ -1,0 +1,11 @@
+INCIDENT SUMMARY: Customers in West and North Europe experienced "InternalServerErrors" and unavailability of Azure Key Vault services due to network resource exhaustion and high CPU
+usage.
+
+ROOT CAUSE SUMMARY: A code defect caused a specific type of resource request to generate excessive backend storage operations, leading to network and CPU saturation. This was exacerbated
+by a gap in cache implementation and under-provisioned service capacity, causing a failover that overwhelmed the secondary region as well.
+
+DEFECT TYPE: Algorithm. The post-mortem states the team "fixed the storage access patterns" to resolve the issue where requests caused "excessive operations" and "over-utilization of
+network resources." This indicates the defect was related to the efficiency and performance of the processing logic rather than its functional correctness.
+
+DEFECT TRIGGER: Workload volume / stress. The incident was explicitly "triggered by a surge of requests" which placed load on the system, exposing the inefficiency in the storage access
+pattern and the capacity limitations.

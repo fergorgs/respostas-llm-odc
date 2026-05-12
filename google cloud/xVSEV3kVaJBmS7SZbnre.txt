@@ -1,0 +1,12 @@
+INCIDENT SUMMARY: A routine maintenance task to shut down a VPC controller in a single zone erroneously affected all zones due to an automation bug, disrupting network connectivity across
+multiple Google Cloud services.
+
+ROOT CAUSE SUMMARY: A refactor of the maintenance automation software modified a zone parameter, causing it to be ignored and the operation to apply globally. Simultaneously, a
+scope-limiting safeguard was inadvertently disabled during a framework migration. The defect was detected in the test environment but was misinterpreted as an expected failure, allowing it
+to proceed to production.
+
+DEFECT TYPE: Assignment. The root causes—a parameter being "modified" and subsequently "ignored" (implying a lost value or incorrect variable usage) and a safeguard being "disabled"
+(incorrect initialization or configuration)—best fit the Assignment defect type, which covers errors in value assignment or initialization.
+
+DEFECT TRIGGER: Normal mode. The incident was triggered during the execution of a "routine maintenance action," which represents the normal operational functionality of the automation
+system.

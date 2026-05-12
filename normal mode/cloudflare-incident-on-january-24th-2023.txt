@@ -1,0 +1,12 @@
+INCIDENT SUMMARY: On January 24, 2023, several Cloudflare services (including WARP, Zero Trust, and CDN control plane functions) experienced degradation or unavailability for approximately two hours due to an error in a code release that manages service tokens.
+
+ROOT CAUSE SUMMARY: A code release introduced a "last seen at" feature that updated service token metadata using a read-write transaction. Because the system's read request redacts the "client secret" by default for security reasons, the subsequent write operation updated the database with an empty string for the secret. The database only had a "not null" check, which allowed the empty string to bypass validation, resulting in valid client secrets being overwritten and rendering the impacted tokens invalid for authentication.
+
+SECONDARY TRIGGER: Test coverage.
+Reasoning: Under Orthogonal Defect Classification (ODC) definitions, the "Test coverage" trigger applies when a defect is exposed by the basic execution of a single function, feature, or parameter. Because the read operation always redacted the client secret by default, this bug did not require a complex sequence, concurrent execution, or rare situation to manifest. Any single, straightforward execution of the new "last seen at" update flow would have consistently resulted in the secret being overwritten. A basic functional test of this new code path would have caught it immediately. The post-mortem explicitly confirms this gap by stating that the engineering team is adding unit tests specifically to automatically catch similar service token overwrites before future launches.
+
+AMBIGUITIES AND ASSUMPTIONS:
+
+Assumption: It is assumed that no automated test exercised the full end-to-end flow of the new "last seen at" update transaction prior to release. If such a test existed, it was severely flawed, but the post-mortem's remediation plan ("will add unit tests") strongly implies it was entirely missing.
+
+Ambiguity: From a Review and Inspection standpoint, a valid case could also be made for Operational semantics or Lateral compatibility. The defect stems from the developer misunderstanding the existing operational semantics of the read function (which alters/redacts data) and how it laterally conflicts with a generic write operation. However, "Test coverage" remains the most definitive secondary trigger because a single execution of the code via a basic test would have deterministically exposed the flaw.

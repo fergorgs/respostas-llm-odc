@@ -1,0 +1,15 @@
+INCIDENT SUMMARY: A faulty software release to Cloudflare's CDN component caused a partial outage lasting nearly six hours, resulting in HTTP 530 errors for up to 5% of all requests.
+
+ROOT CAUSE SUMMARY: The outage occurred due to the introduction of a new distributed tracing module into the Tiered Cache logic. This module was designed to clear control headers on every request; however, internal tiered cache traffic requires these control headers to be passed unmodified from lower to upper tiers. Because the headers were cleared, the upper tiers lacked the necessary hostname information for internal DNS lookups, causing routing to fail and returning 530 errors to clients.
+
+DEFECT TYPE: Interface
+Reasoning: In Orthogonal Defect Classification (ODC), an Interface defect relates to problems in communication and data passing between modules, components, or systems (such as via macros, call statements, or parameter lists). In this incident, the control headers served as the communication parameter between the lower tier and the upper tier caches. By clearing these headers, the new tracing module broke the internal interface between the tiers, preventing the upper tier from receiving the required routing context (hostname) to execute its function.
+
+DEFECT TRIGGER: Hardware configuration and software configuration
+Reasoning: This ODC trigger applies when a defect surfaces due to a specific hardware or software setup rather than general, universal usage. The post-mortem explicitly states that the bug was triggered only when users visited sites with specific features configured: "either Tiered Cache, Cloudflare Images, or Bandwidth Alliance." Furthermore, the defect only manifested fully when the code reached data centers specifically configured as "upper tiers" in the Tiered Cache topology. Cloudflare's own remediation plan—to expand test coverage to include a "broader set of configurations, including various Tiered Cache topologies"—confirms that the failure was configuration-dependent.
+
+Ambiguities and Assumptions:
+
+Assumption: It is assumed that the opentracing module inherently lacked a mechanism to selectively preserve headers for internal traffic, classifying this as a flaw in how the modules interact (Interface) rather than a simple algorithmic typo within a local function (Algorithm/Assignment).
+
+Ambiguity: The boundary between "Normal mode" and "Hardware/software configuration" can sometimes be blurry if the specific configurations (like Tiered Cache) are considered standard/normal traffic for the CDN. However, because it only affected a subset of specific customer configurations and specific data center topologies (upper tiers), it aligns best with the configuration trigger.

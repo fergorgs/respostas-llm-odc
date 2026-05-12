@@ -1,0 +1,12 @@
+INCIDENT SUMMARY: An automated capacity scaling activity in the US-EAST-1 region triggered an unexpected surge of connection attempts from internal network clients. This traffic storm overwhelmed internal networking devices, causing packet loss, latency, and widespread API and console failures across multiple AWS services.
+
+ROOT CAUSE SUMMARY: The root cause was a latent flaw in the networking clients' back-off algorithm. While designed to handle congestion, the specific code path for retrying connections was insufficient for the volume of traffic generated during this specific scaling event, leading to a "thundering herd" scenario where clients retried too aggressively instead of backing off.
+
+DEFECT TYPE: Algorithm.
+Reasoning: The post-mortem identifies the issue as a flaw in the "back-off behavior" specifically designed to recover from congestion. The logic (algorithm) governing how the clients determined when to retry a connection was incorrect or insufficient for the scale of the event. It wasn't a missing function or a simple assignment error, but a flaw in the correctness/efficiency of the retry logic itself.
+
+DEFECT TRIGGER: Workload volume / stress.
+Reasoning: The defect was latent for years and was only triggered by a "massive surge of connection activity" initiated by the capacity scaling. The system failed because the networking devices were "overwhelmed" by the volume of requests, and the client logic failed to handle this high-stress condition.
+
+Ambiguities and assumptions:
+Assumption: The "latent issue" refers to the logic/mathematics of the back-off implementation (e.g., insufficient jitter or exponential growth) rather than a simple missing configuration value (which might be Assignment), based on the description of it being a "behavior" and "code path".

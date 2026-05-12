@@ -1,0 +1,14 @@
+INCIDENT SUMMARY: Elevated error rates and latency affected streaming ingestion for Google BigQuery and Cloud Dataflow in the US multi-region. The issue disrupted data
+streaming capabilities for customers in the affected region.
+
+ROOT CAUSE SUMMARY: A bug in the streaming backend service caused it to stop accepting new requests after a concurrent connection limit was reached. This state was triggered by
+a fluctuation in traffic that pushed the system to this limit, and the system failed to recover or handle the limit gracefully.
+
+DEFECT TYPE: Algorithm.
+Reasoning: The defect lies in the logic or implementation of the resource management mechanism (specifically, the handling of concurrent connection limits). The system's
+algorithm for managing high concurrency or connection saturation was flawed, leading to a state where valid requests were blocked rather than being queued or throttling being
+applied correctly.
+
+DEFECT TRIGGER: Workload volume / stress.
+Reasoning: The incident was triggered by a "traffic fluctuation" that caused the system to reach its concurrent connection limit. The defect only manifested when the system was
+under this specific load condition, which corresponds to the "Workload volume / stress" trigger in ODC.

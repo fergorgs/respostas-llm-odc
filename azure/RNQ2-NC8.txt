@@ -1,0 +1,19 @@
+INCIDENT SUMMARY:
+Between 02:20 and 07:30 UTC on 23 March 2023, Azure Resource Manager (ARM) experienced up to 50% request failures in the West Europe region, impacting various Azure services and
+management tools. The service became saturated due to a positive feedback loop caused by high CPU usage.
+
+ROOT CAUSE SUMMARY:
+The root cause was high-volume, short-held lock contention in a newly deployed feature flag cache. A specific internal service's daily cache refresh operation generated a unique
+traffic pattern that triggered significant spin-waits on these locks, driving up CPU load. This prevented threads from handling background work, leading to timeouts and retries
+that further saturated the system.
+
+DEFECT TYPE:
+Timing / serialization
+The post-mortem explicitly attributes the failure to "lock contention," "spin-waits," and the inability of threads to pick up asynchronous work due to CPU saturation from these
+synchronization primitives. This is a classic concurrency issue where the management of shared resources (the cache) via locks failed under specific timing and load conditions.
+
+DEFECT TRIGGER:
+Workload volume / stress
+The incident was triggered by a specific "spike in traffic" from an internal service executing a daily cache refresh. The post-mortem notes that the code had been deployed to other
+regions without issue, but West Europe failed because it was subjected to this unique call pattern which "exercised this cache path more heavily" than previous tests. The failure
+required this specific volume and intensity of requests to manifest the lock contention.

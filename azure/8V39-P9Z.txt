@@ -1,0 +1,13 @@
+INCIDENT SUMMARY: Azure Resource Manager (ARM) customers experienced delays, timeouts, and failures in long-running operations across multiple regions for several hours.
+
+ROOT CAUSE SUMMARY: A code deployment triggered a rare exception in a small percentage of job executions. A latent defect in the job execution infrastructure caused these exceptions to
+disable the processing components involved, rather than failing gracefully. This led to a cascading failure where workload shifted to backup regions, which eventually also became
+overloaded and failed as the bad code was deployed there. Telemetry gaps masked the issue, delaying mitigation.
+
+DEFECT TYPE: Checking
+The post-mortem describes a "latent defect in the infrastructure" where a "single rare exception" was allowed to "disable parts of the job execution infrastructure." This indicates a
+failure to properly validate error conditions or contain the exception (insufficient error handling/checking logic), allowing a local error to have a system-level impact.
+
+DEFECT TRIGGER: Recovery / exception handling
+The defect was triggered by the occurrence of an exception (caused by the new code deployment). The system's attempt (and failure) to recover from or handle this exception revealed the
+latent defect in the infrastructure.

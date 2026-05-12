@@ -1,0 +1,13 @@
+INCIDENT SUMMARY: A software release introducing a distributed tracing component to Cloudflare's Tiered Cache system resulted in HTTP 530 errors for a subset of users. The outage lasted for approximately six hours, affecting about 5% of all requests at its peak before a global rollback was completed.
+
+ROOT CAUSE SUMMARY: The newly added distributed tracing code included a module that automatically cleared control headers on every request. However, internal Tiered Cache traffic relies on these control headers being passed identically from lower to upper tiers to resolve hostnames for internal DNS lookups, which resulted in the 530 DNS errors when the headers were removed.
+
+SECONDARY TRIGGER: Test coverage.
+Reasoning: According to ODC, when a defect escapes into production and is triggered in Normal Mode, the secondary trigger identifies the activity in an earlier phase (like Function Testing) that should have surfaced the defect. The post-mortem explicitly identifies a "blind spot in our tests" due to not validating the changes against different environment topologies. The remediation specifically states they will "expand our acceptance test coverage to include a broader set of configurations, including various Tiered Cache topologies." Because the bug would have been easily triggered by simply testing the Tiered Cache configuration functionality, "Test coverage" is the most appropriate secondary trigger.
+
+Ambiguities and Assumptions:
+
+Assumption: It is assumed that the "secondary trigger" requested refers to the counterfactual trigger—the specific Review, Inspection, or Function Test activity that should have caught the defect before it reached the field (Normal Mode).
+
+Ambiguity: While an argument could be made for "Design conformance" or "Lateral compatibility" (from Review and Inspection) since the tracing module was fundamentally incompatible with the Tiered Cache's header expectations, the post-mortem explicitly highlights testing deficiencies ("blind spot in tests", "expand test coverage"). Therefore, Test Coverage was selected as the most direct match based on the text.
+

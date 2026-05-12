@@ -1,0 +1,14 @@
+INCIDENT SUMMARY: Between 18:46 UTC and 20:36 UTC on September 16, 2024, Azure Virtual Desktop customers in several US regions experienced failures when attempting to access, connect to, or manage their virtual desktop resources.
+
+ROOT CAUSE SUMMARY: The outage was caused by a degradation in the SQL Database redo process on a secondary replica serving the US geography. As Monday morning workloads increased, the redo subsystem stalled while processing specific logical log records, which was compounded by a spike in read latency and ultimately led to a failure in accessing the necessary configuration metadata.
+
+DEFECT TYPE: Timing / serialization.
+Reasoning: The post-mortem specifically highlights a "contention issue in the Redo pipeline" and mentions that the redo subsystem was "getting stalled" while processing logs. Contention, stalling, and synchronization delays when handling transaction logs across replicas point to a serialization or timing defect, where the system failed to properly manage concurrent resource access or sequence tasks efficiently under load.
+
+DEFECT TRIGGER: Workload volume / stress.
+Reasoning: The report explicitly states that the redo subsystem started stalling "[a]s the workload picked up on Monday." This indicates that the underlying defect remained dormant during normal operations but was exposed by the stress and volume of peak user activity hitting the database.
+
+Ambiguities and Assumptions
+Assumption: I am assuming the "bug-fix" mentioned by the SQL team directly addresses the synchronization and locking mechanics of the redo pipeline (hence classifying it as Timing / serialization).
+
+Ambiguity: The post-mortem notes the subsystem stalled while processing "specific logical log records (around transaction lifetime)." Because the exact code-level mechanics aren't shared, there is a slight ambiguity: if the stall was caused purely by an highly inefficient processing design rather than a concurrency/locking problem, the defect type could technically lean toward Algorithm. However, the explicit use of the word "contention" makes Timing / serialization the most accurate ODC classification based on the available text.

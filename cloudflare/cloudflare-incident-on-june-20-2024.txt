@@ -1,0 +1,15 @@
+INCIDENT SUMMARY:
+Cloudflare experienced widespread service degradation due to high CPU consumption caused by a latent bug in their traffic management system. The issue was precipitated by a new
+DDoS mitigation rule that triggered an infinite loop in a specific validation process.
+
+ROOT CAUSE SUMMARY:
+A "broken cookie validation function" contained a logic error that resulted in an infinite loop when processing a specific form of HTTP request. This bug was latent in the code
+and was only exposed when a newly deployed DDoS mitigation rule began inspecting traffic in a way that hit this specific code path.
+
+DEFECT TYPE: Algorithm
+The root cause is identified as a logic error ("infinite loop") within the cookie validation function. Defects involving efficiency issues, infinite loops, or incorrect logic
+implementation are classified as Algorithm defects.
+
+DEFECT TRIGGER: Hardware configuration and software configuration
+The latent bug was triggered by the deployment of a new software configuration (the "newly deployed Distributed Denial-of-Service (DDoS) mitigation mechanism"). The system was
+stable until this specific configuration change changed the execution path to include the defective code.

@@ -1,0 +1,10 @@
+INCIDENT SUMMARY: Google Cloud Networking experienced an issue with the Google External Proxy Load Balancing (GCLB) service, causing affected customers to receive 404 errors for HTTP/S requests and temporarily preventing load balancer configuration changes.
+
+ROOT CAUSE SUMMARY: A bug introduced in the configuration pipeline allowed a race condition that bypassed extensive validation checks and pushed a corrupted configuration file to GCLB. Although engineers had discovered the bug and were actively rolling out patches, the race condition manifested in an unpatched cluster just before the fix was fully deployed.
+
+SECONDARY TRIGGER: Concurrency.
+Reasoning: The post-mortem explicitly states that the bug "allowed a race condition (when behavior depends on the timing of data accesses)." In Orthogonal Defect Classification (ODC), the "Concurrency" trigger—which falls under Review and Inspection Triggers—is specifically meant for defects that arise due to improper handling of serialization, synchronization, timing, and race conditions. Because the defect's manifestation relied entirely on the timing of data accesses, Concurrency is the most accurate secondary trigger.
+
+Ambiguities and Assumptions:
+
+Assumption: The post-mortem also explicitly notes that the defect occurred in "very rare cases." While "Rare situation" is another valid Review and Inspection trigger, I am assuming "Concurrency" is the primary intended secondary trigger because it directly describes the exact technical mechanism of the software defect (a race condition), rather than just the frequency of its manifestation.

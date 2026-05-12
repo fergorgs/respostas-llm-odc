@@ -1,0 +1,25 @@
+INCIDENT SUMMARY:
+Dialogflow CX and Dialogflow ES experienced elevated errors and latency due to thread and memory resource exhaustion in the API handling component. The issue affected the "Global" location
+and impacted specific functionalities like CreateConversation and AnalyzeContent.
+
+ROOT CAUSE SUMMARY:
+A recent code change intended to improve efficiency caused projects that initiated conversations without completing them to accumulate Cloud Pub/Sub subscriptions incorrectly. This led to
+a resource leak (backlog of subscriptions) that, when triggered by a large volume of traffic with this specific "incomplete conversation" behavior from a large customer, exhausted server
+memory and threads.
+
+DEFECT TYPE:
+Algorithm
+The root cause describes a flaw in the logic of how conversation states and subscriptions were managed. Specifically, the code failed to handle the case where conversations were initiated
+but not completed, leading to a resource leak (accumulating topic subscriptions). This is an efficiency/resource management logic error rather than a simple assignment or interface
+mismatch. The algorithm for managing the lifecycle of these subscriptions was defective under specific usage patterns.
+
+DEFECT TRIGGER:
+System Test Triggers: Workload volume / stress
+The post-mortem explicitly states that "unexpected behavior from some incoming queries contributed to the problem" and that the resource exhaustion "became apparent when a large volume of
+traffic with this unusual behavior occurred." While the behavior was "unusual" (starting but not finishing conversations), it was the volume of this specific traffic type combined with the
+resource leak that triggered the system-wide failure (thread/memory exhaustion). It required a stress condition on that specific code path to manifest the defect.
+
+AMBIGUITIES AND ASSUMPTIONS:
+ * Defect Type: It is assumed "Algorithm" covers resource management logic flaws where the code functions "correctly" in happy paths but leaks resources in edge cases. "Checking" could be
+   an alternative if one views this as missing a check for "incomplete conversations," but the description suggests a structural issue in how the new efficiency changes handled state
+   synchronization.

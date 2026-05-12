@@ -1,0 +1,13 @@
+INCIDENT SUMMARY: Google BigQuery experienced elevated query latencies and job failures from May 24 to May 25, 2022, due to resource exhaustion on compute nodes.
+
+ROOT CAUSE SUMMARY: A software rollout aimed at improving audit logging for Google Cloud Storage interactions inadvertently introduced a memory leak. This leak gradually consumed memory on
+BigQuery's compute nodes, eventually preventing them from accepting new jobs.
+
+DEFECT TYPE: Algorithm
+Reasoning: The root cause was a memory leak, which is a flaw in the logic or design regarding resource management and efficiency. While it could technically be an "Assignment" error
+(missing deallocation), it is best classified as an Algorithm defect because the logic for the new audit logging feature failed to correctly manage memory resources over time, leading to
+performance degradation and failure.
+
+DEFECT TRIGGER: Workload volume / stress
+Reasoning: The post-mortem explicitly states that the issue was not detected in internal testing because it required "significant user load and time" to manifest. The defect was triggered
+by the high volume of operations and the duration of execution in the production environment, which accumulated the leaked memory until failure occurred.

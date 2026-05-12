@@ -1,0 +1,16 @@
+INCIDENT SUMMARY: On December 5, 2025, Cloudflare experienced a 25-minute service outage impacting approximately 28% of global HTTP traffic, causing widespread HTTP 500 errors. The
+incident occurred when a WAF testing tool was disabled, triggering a latent error in the FL1 proxy component.
+
+ROOT CAUSE SUMMARY: The root cause was a software defect in the FL1 proxy introduced during a previous update intended to mitigate a React Server Components vulnerability. The
+mitigation code interacted with a WAF testing tool; when this tool was disabled via a configuration change, the proxy code encountered an unhandled state or logic error, leading to
+service failure (HTTP 500s) for a significant portion of traffic.
+
+DEFECT TYPE: Function.
+Reasoning: The defect affects the processing logic of the FL1 proxy. The code failed to correctly handle the execution path where the WAF testing tool was disabled while the React
+vulnerability mitigation was active. This represents a flaw in the implementation of the component's capability, rather than an interface mismatch, missing assignment, or timing
+issue.
+
+DEFECT TRIGGER: Hardware configuration and software configuration.
+Reasoning: The incident was triggered by a specific change to the software configuration: disabling the WAF testing tool. The system could not handle this valid configuration state
+(or the transition to it) due to the underlying defect. The trigger was not workload volume or a hardware failure, but specifically the modification of the application's runtime
+settings.

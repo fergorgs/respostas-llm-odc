@@ -1,0 +1,14 @@
+INCIDENT SUMMARY: A widespread outage impacted the Cloudflare Dashboard and various APIs due to the Tenant Service API becoming overwhelmed and failing to process request authorizations.
+
+ROOT CAUSE SUMMARY: A newly deployed version of the Cloudflare Dashboard contained a bug in a React useEffect hook, where an object that was recreated on every render was mistakenly included in the dependency array. Because React uses shallow referential equality checks, it treated the object as "always new," causing the hook to execute its API call repeatedly during a single render cycle instead of just once. This flood of unnecessary requests, compounded by a concurrent deployment to the Tenant Service API, overwhelmed the backend service and caused the outage.
+
+SECONDARY TRIGGER: Operational semantics.
+Reasoning: The defect stems from a fundamental misunderstanding or oversight of the framework's execution rules—specifically, how React evaluates referential equality for objects in a useEffect dependency array. In Orthogonal Defect Classification (ODC), defects that arise from errors in the implementation's logical flow, or a failure to properly apply the specific semantics of a programming language/framework, are categorized under "Operational semantics" within Review and Inspection Triggers. This is a classic semantic error that an experienced reviewer looking at the code logic would spot statically without needing to execute the application, as opposed to a defect requiring a specific function test variation or combination path to uncover.
+
+Ambiguities and Assumptions:
+
+Assumption on Defect Focus: The post-mortem describes two compounding factors—the React dependency array bug and the concurrent Tenant Service update which led to a "Thundering Herd" scenario. I am assuming the classification focuses strictly on the front-end dashboard bug (the useEffect issue) as the primary defect, rather than the backend's lack of rate-limiting or deployment strategy.
+
+Assumption on Developer Intent: I assume the object being recreated on every render was an oversight of React's referential equality semantics, rather than an intentionally designed polling mechanism that failed due to a separate state management issue.
+
+Ambiguity in System Resilience: It is slightly ambiguous whether the API would have survived the dashboard's excessive calls indefinitely had the backend deployment not occurred. If the defect were framed as the system's inability to handle a service restart under heavy load, one might argue for a "Concurrency" or "Test interaction" trigger. However, the post-mortem identifies the useEffect hook as the immediate trigger.

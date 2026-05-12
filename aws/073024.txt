@@ -1,0 +1,9 @@
+INCIDENT SUMMARY: An issue in a single Availability Zone within the US-EAST-1 Region affected Amazon Kinesis Data Streams, causing increased error rates and latencies. This disruption cascaded to impact multiple dependent AWS services like CloudWatch, ECS, and Lambda.
+
+ROOT CAUSE SUMMARY: A routine deployment triggered a dormant defect in a new cell management system when it encountered a novel workload profile consisting of a massive number of very low-throughput shards. The system inefficiently packed these shards onto a few hosts, and the resulting large status messages failed to transmit, causing the management system to incorrectly mark hosts as unhealthy and trigger a storm of shard movements that overwhelmed the secure connection provisioning subsystem.
+
+DEFECT TYPE: Algorithm.
+Reasoning: The root cause lies in the cell management system's logic for distributing shards. The post-mortem states the system was "packing these shards inefficiently," which indicates a flaw in the load balancing or resource allocation algorithm when faced with this specific, extreme workload profile. It wasn't a simple coding error (Assignment) or an Interface mismatch, but a fundamental issue in how the system calculated placement.
+
+DEFECT TRIGGER: Workload volume / stress.
+Reasoning: The defect was triggered by a "novel workload profile" characterized by "a very large number of very low-throughput shards" combined with a routine deployment. While "Normal mode" is a possibility since this was a routine deployment, the post-mortem explicitly emphasizes that the nature and volume of this specific workload (stressing the packing logic) was the key factor that exposed the flaw which had not been seen in testing. The system failed under the stress of this specific configuration of volume/throughput.

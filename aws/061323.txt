@@ -1,0 +1,14 @@
+INCIDENT SUMMARY:
+On June 13, 2023, AWS Lambda experienced increased error rates and latencies in the US-EAST-1 Region, which cascaded to impact multiple other AWS services including STS, Management Console, and Connect.
+
+ROOT CAUSE SUMMARY:
+A latent software defect in the Lambda cellular architecture was triggered when the Frontend fleet scaled to handle increased traffic, crossing a previously unreached capacity threshold within a single cell. This defect caused Lambda Execution Environments to be allocated but never successfully utilized by the Frontend, leading to resource starvation and preventing the provisioning of new environments.
+
+DEFECT TYPE: Function
+Reasoning: The post-mortem describes a "latent software defect" that caused resources (Execution Environments) to be "allocated but never fully utilized." This points to a logic error in the code responsible for managing the state and lifecycle of these resources. It wasn't merely a performance slowdown (Algorithm) or a missing check (Checking), but a failure in the core logic of the allocation function that rendered the resources unusable.
+
+DEFECT TRIGGER: Workload volume / stress
+Reasoning: The incident was explicitly triggered "while scaling to handle increased service traffic" and when the system "crossed a previously unreached capacity threshold." The defect only manifested under these specific high-load conditions where the capacity of a single cell was stretched beyond prior limits.
+
+AMBIGUITIES AND ASSUMPTIONS:
+The specific nature of the code defect (e.g., race condition, integer overflow, state machine gap) is not detailed in the summary. The classification of "Function" assumes a logic error in the handling of the allocated resources rather than a pure performance algorithm flaw or an interface mismatch between components.

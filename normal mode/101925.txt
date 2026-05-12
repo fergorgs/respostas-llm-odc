@@ -1,0 +1,9 @@
+INCIDENT SUMMARY: An outage in the AWS us-east-1 region resulted in increased API error rates for Amazon DynamoDB, which cascaded to impact multiple other AWS services including EC2 instance launches and Network Load Balancers.
+
+ROOT CAUSE SUMMARY: The root cause of the incident was a latent race condition in DynamoDB’s automated DNS management system. Specifically, an unlikely interaction occurred between two independent "DNS Enactor" processes operating redundantly. One enactor experienced unusual delays and applied an older DNS plan to the regional endpoint, overriding a newer plan applied by a second enactor. Because the first enactor's version check happened before the delay, it failed to realize its plan was stale. The second enactor's cleanup process then immediately deleted the older plan, resulting in an empty DNS record that removed all IP addresses for the regional endpoint and left the system in an inconsistent state.
+
+SECONDARY TRIGGER: Concurrency
+
+Reasoning: The post-mortem explicitly identifies the root cause as a "latent race condition" caused by the specific "timing of these events" and an "unlikely interaction between two of the DNS Enactors" running concurrently. In Orthogonal Defect Classification (ODC), defects that manifest due to the timing, serialization, or interaction of parallel processes or distributed components perfectly align with the Concurrency trigger (which belongs to the Review and Inspection Triggers category).
+
+Ambiguities and Assumptions: It is assumed that the standard ODC definitions are strictly applied, where race conditions and timing-dependent multi-node interactions map directly to "Concurrency". There is no ambiguity in the post-mortem regarding the nature of the defect, as it clearly details the parallel execution and race condition between the independent DNS components.

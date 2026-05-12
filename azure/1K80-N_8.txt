@@ -1,0 +1,12 @@
+INCIDENT SUMMARY: An update to the Azure Storage "allow list" for VM host network addresses was generated with incomplete data, causing Storage servers to reject requests from many VM
+hosts in the Central US region. This led to widespread availability issues for Virtual Machines and dependent Azure services.
+
+ROOT CAUSE SUMMARY: A workflow responsible for generating the VM host allow list failed to detect that source data files were missing due to a recent network configuration change on
+infrastructure file servers. Consequently, it generated and published an incomplete allow list. The deployment process further lacked safety checks (Safe Deployment Practices) to detect
+the resulting drop in VM availability, allowing the faulty update to propagate quickly across the region.
+
+DEFECT TYPE: Checking. The primary failure was the lack of validation in the allow list generation workflow. The system failed to verify the completeness of the source data (checking for
+missing files or inaccessible servers) before generating and publishing the allow list.
+
+DEFECT TRIGGER: Hardware configuration and software configuration. The defect was triggered by "recent changes in the network configuration" of the infrastructure file servers, which
+made them inaccessible. This configuration change created the specific environmental condition (missing source data) that exposed the missing validation logic.

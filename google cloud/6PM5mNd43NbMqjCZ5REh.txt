@@ -1,0 +1,15 @@
+INCIDENT SUMMARY: On November 16, 2021, Google Cloud Networking experienced an issue with the Google External Proxy Load Balancing (GCLB) service, causing customers to receive 404 errors for HTTP/S requests and temporarily preventing them from making load balancer configuration changes.
+
+ROOT CAUSE SUMMARY: The incident was caused by a latent bug in the configuration pipeline responsible for propagating customer rules to GCLB. This bug introduced a race condition that, under rare circumstances, corrupted the configuration file near the end of the pipeline—bypassing earlier validation checks—and pushed the corrupted file to the load balancers.
+
+DEFECT TYPE: Timing / serialization.
+Reasoning: The post-mortem explicitly identifies a "race condition (when behavior depends on the timing of data accesses)" as the core issue. Defects where the system behaves incorrectly due to the synchronization, concurrent execution, or timing of events are text-book examples of the Timing / serialization ODC defect type.
+
+DEFECT TRIGGER: Normal mode.
+Reasoning: The preliminary section of the post-mortem explicitly states that the latent bug "was triggered during routine system operation." The race condition manifested randomly in an unpatched cluster while the system was running standard background operations. There is no evidence in the report that the failure required a system restart, a recovery/exception event, an unusual workload spike (stress), or a highly specific hardware/software environment setup to manifest.
+
+AMBIGUITIES AND ASSUMPTIONS:
+
+Trigger Ambiguity: Because the defect exists within a "configuration pipeline," one might strictly argue for a "Software Configuration" trigger if the bug exclusively relied on a highly specific customer configuration payload to manifest. However, the report indicates the issue was a race condition in the pipeline's internal data access timing rather than a failure to handle a specific configuration state. Therefore, it is assumed that "Normal mode" (routine system operation) is the most accurate trigger.
+
+Assumption on Preliminary Details: The trigger assessment relies partially on a statement from the "Preliminary Incident Report" section ("routine system operation"). It is assumed this remains valid since the final "Root Cause" section does not contradict it or point to a stress/recovery trigger.

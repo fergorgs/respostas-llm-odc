@@ -1,0 +1,13 @@
+INCIDENT SUMMARY: On October 20, 2025, a major service disruption in the AWS us-east-1 region lasted over 14 hours, cascading from a DynamoDB DNS failure to severely impact over 140 AWS services, including EC2 and Network Load Balancers.
+
+ROOT CAUSE SUMMARY: The root cause was a latent race condition (specifically, a Time-of-Check to Time-of-Use flaw) in DynamoDB's DNS management system. A slow DNS enactor successfully checked an active DNS plan's version but delayed applying it for 18 minutes; by the time it attempted to execute the plan, the data had fallen out of the safety window and had been deleted by the system. This corrupted the enactor's state and resulted in an incorrect, empty DNS record (zero IP addresses) being published for the DynamoDB regional endpoint.
+
+DEFECT TYPE: Timing / serialization.
+Explain your reasoning: The incident was caused by a "latent race condition" and a Time-of-Check to Time-of-Use (TOCTOU) bug. The system validated a condition at the start of a process but failed to re-validate it before applying the changes 18 minutes later. Flaws that arise from improper synchronization, concurrent execution, or the precise timing/ordering of events in distributed systems fall directly under the Timing / serialization defect type.
+
+DEFECT TRIGGER: Normal mode.
+Explain your reasoning: The race condition had existed in the system for years without being caught by standard testing, ultimately surfacing during the regular, ongoing process of checking and applying DNS plans. Because the defect was triggered during the routine execution of the software—when the timing of the operations and a specific process delay happened to align perfectly to cause the failure—it is best classified under Normal mode.
+
+AMBIGUITIES AND ASSUMPTIONS:
+
+Ambiguity: The available post-mortem details do not specify exactly why the DNS Enactor experienced the extreme 18-minute latency. If this delay was caused by massive request spikes, resource exhaustion, or system limits being reached, the defect trigger could alternatively be classified as Workload volume / stress.

@@ -1,0 +1,9 @@
+INCIDENT SUMMARY: On September 2, 2021, AWS Direct Connect customers in the Tokyo Region experienced intermittent connectivity issues and packet loss due to a software defect in network devices. The issue affected a subset of devices and prevented automated remediation systems from functioning correctly.
+
+ROOT CAUSE SUMMARY: A latent software defect existed in a new network protocol designed to improve failover times, which had been deployed for months. A unique and rare combination of packet attributes and contents in customer traffic triggered this defect, causing the affected network devices to fail in forwarding traffic and evade standard failure detection mechanisms.
+
+DEFECT TYPE: Function
+Reasoning: The incident was caused by a "latent software defect" in the logic of a newly implemented protocol. The software failed to correctly handle a specific valid input ("combination of packet attributes"), leading to incorrect behavior (failure to forward traffic). This points to a flaw in the implementation of the function itself, rather than a missing variable assignment, interface mismatch, or documentation error.
+
+DEFECT TRIGGER: Normal mode
+Reasoning: The defect manifested during standard production operations while processing customer traffic. It was not triggered by system start-up, recovery actions, hardware/software configuration changes, or excessive workload volume (stress). Although the specific input condition was "unique and rare," the system was operating in its normal execution mode when the failure occurred.

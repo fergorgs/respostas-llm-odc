@@ -1,0 +1,18 @@
+INCIDENT SUMMARY: Cloudflare experienced a global service outage resulting in widespread HTTP 5xx errors for core network traffic. The failure was caused by a database permission
+change that led to the generation of a corrupted, oversized configuration file, causing the core proxy software to panic and crash.
+
+ROOT CAUSE SUMMARY: A change to ClickHouse database permissions granted users explicit access to underlying table metadata (r0 database) in addition to the default distributed
+tables. The SQL query responsible for generating the Bot Management feature file lacked a specific filter for the database name, relying on the previous implicit assumption that
+only the default database was visible. This caused the query to return duplicate columns, doubling the file size and exceeding a hardcoded limit of 200 features in the proxy
+software, which subsequently panicked when it failed to handle the error gracefully.
+
+DEFECT TYPE: Algorithm
+The primary defect was a logic error in the SQL query used to generate the feature file. The algorithm (query logic) implicitly assumed that querying system.columns would only
+return results from the default database and failed to include an explicit condition (e.g., AND database = 'default') to filter the results. When the environment changed
+(permissions expanded), this logic became incorrect.
+Note: The proxy software's failure to handle the size limit error without crashing could also be classified as a Checking defect (poor error handling), but the SQL query is the
+upstream root cause that generated the invalid data.
+
+DEFECT TRIGGER: Hardware configuration and software configuration
+The defect was revealed by a specific change in the software configuration—the update to the database access control permissions (granting explicit access to the r0 database). The
+system (query) functioned correctly until this configuration change altered the execution environment, exposing the missing filter condition in the query.

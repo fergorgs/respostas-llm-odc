@@ -1,0 +1,17 @@
+INCIDENT SUMMARY:
+A deployment of a new dashboard version caused a massive spike in API traffic, overwhelming the Tenant Service API and resulting in widespread failures for both the dashboard and
+API services.
+
+ROOT CAUSE SUMMARY:
+The root cause was a logic error within a React useEffect hook in the new dashboard code. This misconfiguration caused the frontend to continuously and unnecessarily request data
+from the backend, creating a self-inflicted "thundering herd" effect that saturated service capacity.
+
+DEFECT TYPE:
+Algorithm
+The defect lies in the implementation logic of the React component's lifecycle management (useEffect). The loop/excessive firing indicates a flaw in the efficiency or correctness of
+the local logic flow, characteristic of an Algorithm defect.
+
+DEFECT TRIGGER:
+Normal mode
+The defect was exposed during the standard operation of the application by users. Mere usage of the dashboard (normal execution path) was sufficient to trigger the faulty hook and
+generate the overwhelming traffic; it did not require specific stress conditions, error handling, or recovery scenarios to manifest (though it caused stress conditions).
